@@ -425,5 +425,25 @@ Sitemap: ${base}/sitemap.xml
 `);
 }
 
+/* ---------- rss.xml (네이버 서치어드바이저 RSS 제출용) ---------- */
+// 공개 주소를 알 때만 만듦. 글 본문의 숨긴 메모(<!-- -->)는 넣지 않음
+rmrf(path.join(DIST, 'rss.xml'));
+if (SITE_URL && !NOINDEX) {
+  const cdata = h => '<![CDATA[' + h.replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
+  const rssDate = d => (isoDay(d) ? new Date(isoDay(d) + 'T00:00:00Z').toUTCString().replace('00:00:00 GMT', '09:00:00 +0900') : '');
+  currentPrefix = SITE_URL + '/';
+  const items = posts.slice(0, 50).map(p => {
+    const link = esc(abs('news/' + encodeURIComponent(p.slug) + '.html'));
+    const html = markdown(p.body).replace(/<!--[\s\S]*?-->\n?/g, '').replace(/href="\/(?!\/)/g, 'href="' + SITE_URL + '/');
+    return '    <item>\n      <title>' + esc(p.title) + '</title>\n      <link>' + link + '</link>\n      <guid isPermaLink="true">' + link + '</guid>\n' +
+      (rssDate(p.date) ? '      <pubDate>' + rssDate(p.date) + '</pubDate>\n' : '') +
+      '      <description>' + cdata(html) + '</description>\n    </item>';
+  });
+  fs.writeFileSync(path.join(DIST, 'rss.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>' + esc(SITE_NAME) + '</title>\n    <link>' + esc(SITE_URL) + '/</link>\n' +
+    '    <atom:link href="' + esc(abs('rss.xml')) + '" rel="self" type="application/rss+xml"/>\n    <description>' + esc(PUBLISHER + ' 강남 포장이사 소식') + '</description>\n    <language>ko</language>\n' +
+    items.join('\n') + '\n  </channel>\n</rss>\n');
+}
+
 console.log(`완료: 소식 글 ${posts.length}개 → dist/news.html, dist/news/*.html`);
 if (!SITE_URL) console.log('알림: 공개 주소(SITE_URL)가 아직 없어 sitemap·robots에 [배포 후 입력]이 들어갔어요.');
