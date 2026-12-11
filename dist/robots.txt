@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# 글쓰기(관리자) 화면은 검색에 나오지 않게
+Disallow: /admin/
+
+Sitemap: [배포 후 입력]/sitemap.xml

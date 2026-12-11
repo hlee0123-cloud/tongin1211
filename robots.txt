@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# 글쓰기(관리자) 화면은 검색에 나오지 않게
+Disallow: /admin/
+
+# [배포 후 입력] 공개 주소가 정해지면 아래 줄의 주소를 바꿔 주세요.
+# (build_site.js 로 만든 dist/robots.txt 는 build_site.js 맨 위 SITE_URL 을 따라 자동으로 바뀝니다)
+Sitemap: [배포 후 입력]/sitemap.xml
